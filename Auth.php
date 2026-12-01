@@ -64,7 +64,11 @@ class Auth {
     
     public function resetPwd($id, $code, $newPwd) {
         global $db;
-        $q = 'update users set pwd="'.md5($newPwd).'" where id="'.$id.'" and pwd="'.$code.'"';
-        $db->query($q);
+        $stmt = $db->prepare("update users set pwd=:newPwd where id=:id and pwd=:code");
+        $newPwd = md5($newPwd);
+        $stmt->bindParam(":newPwd", $newPwd, PDO::PARAM_STR);
+        $stmt->bindParam(":id", $id, PDO::PARAM_STR);
+        $stmt->bindParam(":code", $code, PDO::PARAM_STR);
+        $stmt ->execute();
     }
 }
