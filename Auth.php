@@ -56,8 +56,10 @@ class Auth {
     
     public function getCodeFromLogin($login) {
         global $db;
-        $q = 'select id, pwd from users where login="'.$login.'"';
-        return $db->query($q)->fetch(PDO::FETCH_ASSOC);
+        $stmt = $db->prepare("select id, pwd from users where login= :login");
+        $stmt->bindParam(":login", $login, PDO::PARAM_STR);
+        $stmt ->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     
     public function resetPwd($id, $code, $newPwd) {
